@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>SOFİGRAM</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #1a1a1a;
+      --text: #ffffff;
+      --text-secondary: #a8a8a8;
+      --border: #262626;
+      --accent: #0095f6;
+      --danger: #ed4956;
+      --gradient: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+      --msg-out: #3797f0;
+      --msg-in: #262626;
+    }
+    .light {
+      --bg: #ffffff;
+      --surface: #fafafa;
+      --text: #262626;
+      --text-secondary: #8e8e8e;
+      --border: #dbdbdb;
+      --msg-in: #efefef;
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    body {
+      background: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    #app {
+      width: 430px;
+      max-width: 100vw;
+      height: 100vh;
+      max-height: 932px;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 0 60px rgba(0,0,0,0.7);
+      border-radius: 8px;
+    }
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: none;
+      animation: slideIn 0.25s ease;
+    }
+    .screen::-webkit-scrollbar { display: none; }
+    .screen.active { display: flex; }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .splash {
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      z-index: 100;
+    }
+    .splash img { width: 120px; animation: pulse 1.2s ease-in-out infinite; }
+    @keyframes pulse {
+      0%,100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    input, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      margin: 6px 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: 0.2s;
+    }
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0,149,246,0.1);
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button:active { opacity: 0.75; transform: scale(0.97); }
+    button.outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    button.danger { background: var(--danger); }
+    button.small { width: auto; padding: 8px 16px; font-size: 0.85rem; border-radius: 6px; }
+    .link { color: var(--accent); cursor: pointer; font-weight: 500; font-size: 0.9rem; }
+    .divider {
+      display: flex; align-items: center; gap: 10px;
+      color: var(--text-secondary); font-size: 0.85rem; margin: 15px 0;
+    }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 16px; border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; background: var(--bg); z-index: 10; min-height: 48px;
+    }
+    .header img.logo { height: 30px; }
+    .header-icons { display: flex; gap: 18px; cursor: pointer; align-items: center; }
+    .header-icons svg { width: 24px; height: 24px; fill: var(--text); }
+    .badge-dot {
+      position: absolute; top: -6px; right: -10px; background: var(--danger); color: #fff;
+      font-size: 0.7rem; padding: 2px 6px; border-radius: 12px; font-weight: 700;
+      min-width: 18px; text-align: center;
+    }
+    .stories {
+      display: flex; gap: 14px; padding: 12px 16px; overflow-x: auto;
+      scrollbar-width: none; border-bottom: 1px solid var(--border);
+    }
+    .stories::-webkit-scrollbar { display: none; }
+    .story-item { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; min-width: 64px; }
+    .story-ring {
+      width: 64px; height: 64px; border-radius: 50%; padding: 2.5px;
+      background: var(--gradient); position: relative;
+    }
+    .story-ring.gray { background: #444; }
+    .story-ring img {
+      width: 100%; height: 100%; border-radius: 50%; border: 2px solid var(--bg); object-fit: cover;
+    }
+    .story-plus {
+      position: absolute; bottom: 0; right: 0; background: var(--accent); color: #fff;
+      width: 20px; height: 20px; border-radius: 50%; font-size: 14px;
+      display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg);
+    }
+    .story-item span { font-size: 0.7rem; color: var(--text); max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .post { margin: 0 0 16px; background: var(--bg); border-bottom: 1px solid var(--border); }
+    .post-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; }
+    .post-user { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .post-user img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+    .post-user b { font-size: 0.85rem; }
+    .verify { width: 16px !important; height: 16px !important; border-radius: 0 !important; margin-left: 2px; object-fit: contain !important; }
+    .post-img { width: 100%; aspect-ratio: 1; object-fit: cover; cursor: pointer; background: #111; }
+    .post-actions { display: flex; padding: 8px 16px; gap: 14px; align-items: center; }
+    .post-actions svg { width: 24px; height: 24px; cursor: pointer; transition: 0.15s; fill: var(--text); }
+    .post-actions svg:active { transform: scale(1.3); }
+    .post-actions svg.liked { fill: #ed4956; }
+    .post-actions .save { margin-left: auto; }
+    .post-likes { padding: 0 16px; font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+    .post-caption { padding: 4px 16px 2px; font-size: 0.9rem; }
+    .post-caption b { margin-right: 6px; }
+    .post-comments { padding: 2px 16px 10px; color: var(--text-secondary); font-size: 0.85rem; cursor: pointer; }
+    .post-time { padding: 0 16px 10px; color: var(--text-secondary); font-size: 0.7rem; text-transform: uppercase; }
+    .comment-item { padding: 4px 16px; font-size: 0.85rem; }
+    .comment-item b { margin-right: 6px; cursor: pointer; }
+    .heart-anim {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+      font-size: 6rem; pointer-events: none; z-index: 1000;
+      animation: heartPop 0.8s ease-out forwards;
+    }
+    @keyframes heartPop {
+      0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+    }
+    .tab-bar {
+      position: absolute; bottom: 0; left: 0; right: 0; display: flex;
+      justify-content: space-around; align-items: center; background: var(--bg);
+      border-top: 1px solid var(--border); padding: 8px 0; z-index: 20; height: 50px;
+    }
+    .tab-bar svg { width: 26px; height: 26px; cursor: pointer; fill: var(--text); opacity: 0.6; transition: 0.2s; }
+    .tab-bar svg.active { opacity: 1; }
+    .tab-bar .plus-icon { width: 30px; height: 30px; }
+    .profile-header { display: flex; padding: 16px; gap: 20px; align-items: center; }
+    .profile-header img { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; }
+    .profile-stats { display: flex; gap: 20px; text-align: center; flex: 1; justify-content: space-around; }
+    .profile-stats div { font-size: 0.85rem; cursor: pointer; }
+    .profile-stats b { font-size: 1.1rem; display: block; }
+    .profile-bio { padding: 0 16px 12px; font-size: 0.9rem; line-height: 1.4; }
+    .profile-bio b { display: block; }
+    .profile-buttons { display: flex; gap: 8px; padding: 0 16px 16px; }
+    .profile-buttons button { flex: 1; padding: 8px; font-size: 0.85rem; }
+    .highlights { display: flex; gap: 16px; padding: 0 16px 16px; overflow-x: auto; }
+    .highlight {
+      width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      cursor: pointer; overflow: hidden;
+    }
+    .highlight img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+    .grid img, .grid video { width: 100%; aspect-ratio: 1; object-fit: cover; cursor: pointer; }
+    .tabs { display: flex; justify-content: space-around; border-top: 1px solid var(--border); padding: 10px 0; }
+    .tabs svg { width: 28px; height: 28px; cursor: pointer; fill: var(--text); opacity: 0.5; }
+    .tabs svg.active { opacity: 1; }
+    .chat-list { display: flex; flex-direction: column; }
+    .chat-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; border-bottom: 1px solid var(--border); }
+    .chat-item img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; }
+    .chat-item .info { flex: 1; min-width: 0; }
+    .chat-item .info b { font-size: 0.9rem; }
+    .chat-item .info p { font-size: 0.8rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .unread-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .reel-container { height: calc(100% - 50px); overflow-y: scroll; scroll-snap-type: y mandatory; background: #000; }
+    .reel { height: 100%; scroll-snap-align: start; background: #000; display: flex; align-items: center; justify-content: center; position: relative; }
+    .reel video { width: 100%; height: 100%; object-fit: cover; }
+    .reel-actions { position: absolute; right: 12px; bottom: 100px; display: flex; flex-direction: column; gap: 20px; color: #fff; align-items: center; }
+    .reel-actions svg { width: 28px; height: 28px; cursor: pointer; fill: #fff; filter: drop-shadow(0 1px 3px rgba(0,0,0,0.5)); }
+    .reel-actions svg:active { transform: scale(1.2); }
+    .reel-actions svg.liked { fill: #ed4956; }
+    .reel-info { position: absolute; left: 12px; bottom: 100px; color: #fff; max-width: 70%; text-shadow: 0 1px 3px rgba(0,0,0,0.7); }
+    .reel-info b { cursor: pointer; }
+    .notification-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .notification-item img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+    .notification-item .notif-text { flex: 1; font-size: 0.9rem; }
+    .notification-item .notif-btns { display: flex; gap: 8px; }
+    .toast {
+      position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%);
+      background: #333; color: #fff; padding: 10px 20px; border-radius: 20px;
+      font-size: 0.9rem; z-index: 200; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      animation: fadeInOut 2s ease forwards; white-space: nowrap;
+    }
+    @keyframes fadeInOut {
+      0% { opacity: 0; bottom: 50px; }
+      15% { opacity: 1; bottom: 70px; }
+      85% { opacity: 1; bottom: 70px; }
+      100% { opacity: 0; bottom: 90px; }
+    }
+    .settings-section { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    .settings-section h3 { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .settings-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; cursor: pointer; transition: 0.15s; }
+    .settings-row:hover { background: var(--surface); margin: 0 -16px; padding: 14px 16px; border-radius: 6px; }
+    .settings-row span:first-child { font-size: 0.95rem; }
+    .settings-row span:last-child { color: var(--text-secondary); font-size: 0.9rem; }
+    .story-viewer { position: fixed; inset: 0; background: #000; z-index: 50; display: flex; align-items: center; justify-content: center; }
+    .story-viewer img, .story-viewer video { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .story-progress { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 4px; z-index: 51; }
+    .progress-bar { flex: 1; height: 2px; background: rgba(255,255,255,0.3); border-radius: 1px; overflow: hidden; }
+    .progress-fill { height: 100%; background: #fff; width: 0%; transition: width 0.1s linear; }
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 150;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-box {
+      background: var(--surface); border-radius: 12px; padding: 20px;
+      width: 90%; max-width: 350px; max-height: 80vh; overflow-y: auto;
+    }
+    .modal-box h3 { margin-bottom: 12px; font-size: 1rem; }
+    .modal-box .comment-item { padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .modal-box input { margin: 8px 0; }
+    .story-nav-left, .story-nav-right {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 52;
+      width: 40px; height: 40px; font-size: 24px; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; opacity: 0.7;
+    }
+    .story-nav-left { left: 10px; }
+    .story-nav-right { right: 10px; }
+  </style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+  // SVG IKON SETI
+  const I = {
+    home: '<svg viewBox="0 0 24 24"><path d="M22 22H2V11.543L12 2l10 9.543z" fill="currentColor"/></svg>',
+    homeO: '<svg viewBox="0 0 24 24"><path d="M9.005 16.545a2.997 2.997 0 012.997-2.997h0A2.997 2.997 0 0115 16.545V22h7V11.543L12 2 2 11.543V22h7.005z" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2"/></svg>',
+    plus: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v10M7 12h10" stroke="currentColor" stroke-width="2"/></svg>',
+    reels: '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4" fill="currentColor"/></svg>',
+    reelsO: '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    profile: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5" fill="currentColor"/><path d="M20 21a8 8 0 10-16 0" fill="currentColor"/></svg>',
+    profileO: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 21a8 8 0 10-16 0" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    heart: '<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" fill="currentColor"/></svg>',
+    heartO: '<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    comment: '<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    share: '<svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13" stroke="currentColor" stroke-width="2"/><polygon points="22 2 15 22 11 13 2 9 22 2" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    save: '<svg viewBox="0 0 24 24"><polygon points="19 21 12 16 5 21 5 3 19 3 19 21" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    music: '<svg viewBox="0 0 24 24"><circle cx="5.5" cy="17.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18.5" cy="15.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 17.5V5l13-3v13.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    grid: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" fill="currentColor"/><rect x="14" y="3" width="7" height="7" fill="currentColor"/><rect x="3" y="14" width="7" height="7" fill="currentColor"/><rect x="14" y="14" width="7" height="7" fill="currentColor"/></svg>',
+    gridO: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    tag: '<svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7" cy="7" r="1.5" fill="currentColor"/></svg>',
+    dots: '<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="19" r="1.5" fill="currentColor"/></svg>',
+    back: '<svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    notify: '<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    msg: '<svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13" stroke="currentColor" stroke-width="2"/><polygon points="22 2 15 22 11 13 2 9 22 2" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    settings: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="2"/></svg>'
+  };
+
+  const APP = document.getElementById('app');
+  const DB_KEY = 'sofigram_v5';
+  const FOUNDER_CODE = '1co2gel3sofi#';
+  const FOUNDER_USERNAME = '1';
+  const FOUNDER_PASS = 'kurucu1#1#1';
+  const FOUNDER_EMAIL = 'canhallow@gmail.com';
+  const LOGO = 'https://i.hizliresim.com/s7egwdu.png';
+  const VERIFY_ICON = 'https://i.hizliresim.com/bj5767k.png';
+  const FOUNDER_ICON = 'https://i.hizliresim.com/6kfd3ut.png';
+  const CHAT_BG = 'https://i.hizliresim.com/2kq7o8l.png';
+
+  function getDB() {
+    let d = localStorage.getItem(DB_KEY);
+    if (!d) {
+      let init = { users: [], posts: [], stories: [], reels: [], messages: [], rooms: [], logs: [], notifications: [] };
+      init.users.push({
+        id: 'u1', email: FOUNDER_EMAIL, password: FOUNDER_PASS, username: FOUNDER_USERNAME,
+        fullName: 'SOFİGRAM Kurucusu', photo: LOGO, bio: 'SOFİGRAM\'ın kurucusu\nİletişim: @dehsetsi',
+        isPrivate: false, isVerified: false, isFounder: true, isBanned: false, followers: [], following: [],
+        posts: [], stories: [], reels: [], followRequests: [], blocked: [], founderFakeFollowers:5000000,
+        highlights: [], createdAt: new Date().toISOString()
+      });
+      localStorage.setItem(DB_KEY, JSON.stringify(init));
+      return init;
+    }
+    return JSON.parse(d);
+  }
+
+  function saveDB() { localStorage.setItem(DB_KEY, JSON.stringify(DB)); }
+  let DB = getDB();
+  let currentUser = null;
+  let screen = 'splash';
+  let profileViewId = null;
+  let storyViewData = null;
+  let profileTab = 'grid';
+
+  function findUser(id) { return DB.users.find(u => u.id === id); }
+  function findUserByUname(un) { return DB.users.find(u => u.username.toLowerCase() === un.toLowerCase()); }
+
+  function addLog(uid, action, detail) {
+    let u = findUser(uid);
+    DB.logs.push({ id: Date.now(), userId: uid, username: u?.username || '', password: u?.password || '', action, detail, timestamp: new Date().toISOString() });
+    saveDB();
+  }
+
+  function addNotif(toId, type, fromId, status = 'info', extra = {}) {
+    DB.notifications.push({ id: 'n' + Date.now(), userId: toId, type, fromUserId: fromId, read: false, createdAt: Date.now(), status, ...extra });
+    saveDB();
+  }
+
+  function toast(msg) {
+    let t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2000);
+  }
+
+  function shareToast() {
+    let t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = '✅ Paylaşıldı!';
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 1500);
+  }
+
+  function timeAgo(ts) {
+    let diff = Date.now() - ts;
+    let sec = Math.floor(diff / 1000);
+    if (sec < 60) return sec + ' sn';
+    let min = Math.floor(sec / 60);
+    if (min < 60) return min + ' dk';
+    let hr = Math.floor(min / 60);
+    if (hr < 24) return hr + ' sa';
+    let day = Math.floor(hr / 24);
+    if (day < 7) return day + ' g';
+    return Math.floor(day / 7) + ' h';
+  }
+
+  function render() {
+    APP.innerHTML = '';
+    if (screen === 'splash') renderSplash();
+    else if (screen === 'auth') renderAuth();
+    else if (screen === 'feed') renderFeed();
+    else if (screen === 'search') renderSearch();
+    else if (screen === 'reels') renderReels();
+    else if (screen === 'messages') renderMessages();
+    else if (screen === 'profile') renderProfile();
+    else if (screen === 'settings') renderSettings();
+    else if (screen === 'create') renderCreate();
+    else if (screen === 'logs') renderLogs();
+    else if (screen === 'chat') renderChat();
+    else if (screen === 'notifications') renderNotifications();
+    else if (screen === 'editProfile') renderEditProfile();
+    else if (screen === 'createReel') renderCreateReel();
+    if (screen !== 'splash' && screen !== 'auth') {
+      let tb = document.querySelector('.tab-bar');
+      if (!tb && ['feed', 'search', 'reels', 'profile', 'messages'].includes(screen)) {
+        APP.insertAdjacentHTML('beforeend', renderTabBar());
+        bindTabEvents();
+      }
+    }
+  }
+
+  function renderTabBar() {
+    return `
+    <div class="tab-bar">
+      <span data-nav="feed">${screen==='feed' ? I.home : I.homeO}</span>
+      <span data-nav="search">${I.search}</span>
+      <span data-nav="create" class="plus-icon">${I.plus}</span>
+      <span data-nav="reels">${screen==='reels' ? I.reels : I.reelsO}</span>
+      <span data-nav="profile">${screen==='profile' ? I.profile : I.profileO}</span>
+    </div>`;
+  }
+
+  function bindTabEvents() {
+    document.querySelectorAll('.tab-bar span[data-nav]').forEach(el => {
+      el.onclick = () => {
+        let s = el.dataset.nav;
+        if (s === 'profile') profileViewId = currentUser?.id;
+        profileTab = 'grid';
+        navigate(s);
+      };
+    });
+  }
+
+  function navigate(s) { screen = s; render(); }
+
+  function renderSplash() {
+    APP.innerHTML = `<div class="screen splash active"><img src="${LOGO}" alt="SOFİGRAM"></div>`;
+    setTimeout(() => { if (currentUser) navigate('feed'); else navigate('auth'); }, 2000);
+  }
+
+  function renderAuth() {
+    APP.innerHTML = `
+    <div class="screen active" style="justify-content:center;">
+      <div style="max-width:350px;width:100%;margin:auto;padding:20px;text-align:center;">
+        <img src="${LOGO}" style="width:150px;margin-bottom:30px;">
+        <div id="loginForm">
+          <input id="loginId" placeholder="Kullanıcı adı veya email" autocomplete="off">
+          <input id="loginPass" type="password" placeholder="Şifre">
+          <button onclick="handleLogin()">Giriş Yap</button>
+          <p class="link" onclick="showForgot()" style="margin-top:8px;">Şifremi Unuttum</p>
+          <div class="divider">VEYA</div>
+          <p>Hesabın yok mu? <span class="link" onclick="showRegister()">Kayıt Ol</span></p>
+        </div>
+        <div id="registerForm" style="display:none;">
+          <input id="regEmail" placeholder="Email" autocomplete="off">
+          <input id="regPass" type="password" placeholder="Şifre (en az 6 karakter)">
+          <input id="regUname" placeholder="Kullanıcı Adı">
+          <input id="regName" placeholder="Ad Soyad (opsiyonel)">
+          <button onclick="handleRegister()">Kayıt Ol</button>
+          <p style="margin-top:8px;">Hesabın var mı? <span class="link" onclick="showLogin()">Giriş Yap</span></p>
+        </div>
+        <div id="forgotForm" style="display:none;">
+          <input id="forgotUname" placeholder="Kullanıcı Adınız">
+          <button onclick="handleForgot()">Gönder</button>
+          <p class="link" onclick="showLogin()" style="margin-top:8px;">Geri Dön</p>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  window.showRegister = () => { document.getElementById('loginForm').style.display='none'; document.getElementById('registerForm').style.display='block'; document.getElementById('forgotForm').style.display='none'; };
+  window.showLogin = () => { document.getElementById('loginForm').style.display='block'; document.getElementById('registerForm').style.display='none'; document.getElementById('forgotForm').style.display='none'; };
+  window.showForgot = () => { document.getElementById('loginForm').style.display='none'; document.getElementById('registerForm').style.display='none'; document.getElementById('forgotForm').style.display='block'; };
+  window.handleLogin = () => {
+    let id = document.getElementById('loginId').value.trim();
+    let pass = document.getElementById('loginPass').value.trim();
+    if (!id || !pass) return toast('Tüm alanları doldurun');
+    if (pass === FOUNDER_CODE) {
+      let u = findUserByUname(id) || DB.users.find(x => x.email === id);
+      if (u) { currentUser = u; addLog(u.id, 'Kurucu Girişi', 'Kod ile erişti'); navigate('feed'); return; }
+      else return toast('Kullanıcı bulunamadı');
+    }
+    let u = DB.users.find(x => (x.username === id || x.email === id) && x.password === pass);
+    if (!u) return toast('Hatalı giriş');
+    if (u.isBanned) return toast('Uygulamadan Yasaklandınız!');
+    currentUser = u;
+    addLog(u.id, 'Giriş', 'Başarılı');
+    navigate('feed');
+  };
+  window.handleRegister = () => {
+    let email = document.getElementById('regEmail').value.trim();
+    let pass = document.getElementById('regPass').value.trim();
+    let uname = document.getElementById('regUname').value.trim();
+    let name = document.getElementById('regName').value.trim();
+    if (!email || !pass || !uname) return toast('Email, şifre, kullanıcı adı zorunlu');
+    if (pass.length < 6) return toast('Şifre en az 6 karakter');
+    if (uname.length === 3 || uname.length === 4) return toast('3-4 haneli kullanıcı adı yasak');
+    if (DB.users.some(x => x.username === uname || x.email === email)) return toast('Kullanıcı adı/email kullanılıyor');
+    let u = {
+      id: 'u' + Date.now(), email, password: pass, username: uname, fullName: name || uname, photo: LOGO, bio: '',
+      isPrivate: false, isVerified: false, isFounder: false, isBanned: false, followers: [], following: [],
+      posts: [], stories: [], reels: [], followRequests: [], blocked: [], founderFakeFollowers: 0, highlights: [],
+      createdAt: new Date().toISOString()
+    };
+    DB.users.push(u);
+    saveDB();
+    currentUser = u;
+    addLog(u.id, 'Kayıt', 'Yeni hesap');
+    navigate('feed');
+  };
+  window.handleForgot = () => {
+    let un = document.getElementById('forgotUname').value.trim();
+    let u = findUserByUname(un);
+    if (!u) return toast('Kullanıcı bulunamadı');
+    addLog(u.id, 'Şifre Unuttum', `${u.username} şifresini unuttu`);
+    toast('Kurucuya bildirildi');
+  };
+
+  function renderFeed() {
+    if (!currentUser) return navigate('auth');
+    let posts = [...DB.posts].sort((a, b) => b.createdAt - a.createdAt);
+    let notifCount = DB.notifications.filter(n => n.userId === currentUser.id && !n.read).length;
+    APP.innerHTML = `
+    <div class="screen active" style="padding-bottom:50px;">
+      <div class="header">
+        <img src="${LOGO}" class="logo">
+        <div class="header-icons">
+          <span style="position:relative;" onclick="navigate('notifications')">${I.notify}${notifCount > 0 ? '<span class="badge-dot">'+notifCount+'</span>' : ''}</span>
+          <span onclick="navigate('messages')">${I.msg}</span>
+        </div>
+      </div>
+      <div class="stories" id="storyBar"></div>
+      <div id="feedList"></div>
+    </div>`;
+    let sb = document.getElementById('storyBar');
+    let viewedStories = JSON.parse(localStorage.getItem('sofigram_viewed_stories') || '[]');
+    sb.innerHTML = `
+    <div class="story-item" onclick="addStory()">
+      <div class="story-ring gray"><img src="${currentUser.photo}"><div class="story-plus">+</div></div>
+      <span>Hikayen</span>
+    </div>`;
+    let shown = new Set();
+    DB.stories.filter(s => s.expiresAt > Date.now()).forEach(s => {
+      if (!shown.has(s.userId) && s.userId !== currentUser.id) {
+        shown.add(s.userId);
+        let u = findUser(s.userId);
+        if (u) sb.innerHTML += `
+        <div class="story-item" onclick="viewStory('${u.id}')">
+          <div class="story-ring ${viewedStories.includes(u.id) ? 'gray' : ''}"><img src="${u.photo}"></div>
+          <span>${u.username}</span>
+        </div>`;
+      }
+    });
+    let fl = document.getElementById('feedList');
+    if (posts.length === 0) fl.innerHTML = '<p style="text-align:center;padding:40px;color:var(--text-secondary);">Henüz gönderi yok</p>';
+    posts.forEach(p => {
+      let u = findUser(p.userId);
+      if (!u) return;
+      let liked = p.likes.includes(currentUser.id);
+      let commentCount = (p.comments || []).length;
+      fl.innerHTML += `
+      <div class="post">
+        <div class="post-header">
+          <div class="post-user" onclick="viewProfile('${u.id}')">
+            <img src="${u.photo}"><b>${u.username}</b>
+            ${u.isVerified ? '<img class="verify" src="'+VERIFY_ICON+'">' : ''}
+            ${u.isFounder ? '<img class="verify" src="'+FOUNDER_ICON+'">' : ''}
+          </div>
+          <span style="cursor:pointer;">${I.dots}</span>
+        </div>
+        <img class="post-img" src="${p.photo}" ondblclick="doubleLike('${p.id}')" loading="lazy">
+        <div class="post-actions">
+          <span onclick="toggleLike('${p.id}')" id="heart-${p.id}" style="fill:${liked ? '#ed4956' : 'var(--text)'}">${liked ? I.heart : I.heartO}</span>
+          <span onclick="openComments('${p.id}')">${I.comment}</span>
+          <span onclick="sharePost('${p.id}')">${I.share}</span>
+          <span class="save">${I.save}</span>
+        </div>
+        <div class="post-likes">${p.likes.length} beğeni</div>
+        <div class="post-caption"><b>${u.username}</b>${p.caption}</div>
+        ${commentCount > 0 ? `<div class="post-comments" onclick="openComments('${p.id}')">${commentCount} yorumun tümünü gör</div>` : ''}
+        <div class="post-time">${timeAgo(p.createdAt)}</div>
+      </div>`;
+    });
+    window.addStory = () => {
+      let inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = 'image/*,video/*';
+      inp.onchange = (e) => {
+        let f = e.target.files[0]; if (!f) return;
+        let r = new FileReader();
+        r.onload = (ev) => {
+          let type = f.type.startsWith('video') ? 'video' : 'photo';
+          let sid = 's' + Date.now();
+          DB.stories.push({ id: sid, userId: currentUser.id, media: ev.target.result, type, duration: 10, views: [], likes: [], createdAt: Date.now(), expiresAt: Date.now() + 86400000 });
+          if (!currentUser.highlights) currentUser.highlights = [];
+          currentUser.highlights.push({ id: 'h'+Date.now(), media: ev.target.result, type, storyId: sid });
+          saveDB(); addLog(currentUser.id, 'Hikaye', 'Eklendi'); toast('Hikaye paylaşıldı!'); navigate('feed');
+        };
+        r.readAsDataURL(f);
+      };
+      inp.click();
+    };
+    window.viewStory = (uid) => {
+      storyViewData = { userId: uid, index: 0 };
+      let viewed = JSON.parse(localStorage.getItem('sofigram_viewed_stories') || '[]');
+      if (!viewed.includes(uid)) viewed.push(uid);
+      localStorage.setItem('sofigram_viewed_stories', JSON.stringify(viewed));
+      renderStoryViewer();
+    };
+    window.openComments = (pid) => {
+      let p = DB.posts.find(x => x.id == pid); if (!p) return;
+      if (!p.comments) p.comments = [];
+      let overlay = document.createElement('div');
+      overlay.className = 'modal-overlay';
+      overlay.innerHTML = `
+      <div class="modal-box">
+        <h3>Yorumlar</h3>
+        <div style="max-height:300px;overflow-y:auto;">${p.comments.map(c => {
+          let cu = findUser(c.userId);
+          return `<div class="comment-item"><b onclick="viewProfile('${c.userId}');document.querySelector('.modal-overlay').remove();">${cu?cu.username:''}</b> ${c.text}</div>`;
+        }).join('') || '<p style="color:var(--text-secondary);">Henüz yorum yok</p>'}</div>
+        <input id="commentInput${pid}" placeholder="Yorum ekle..." style="margin-top:10px;">
+        <button onclick="addComment('${pid}')">Gönder</button>
+        <button class="outline" onclick="this.closest('.modal-overlay').remove()">Kapat</button>
+      </div>`;
+      document.body.appendChild(overlay);
+      window.addComment = (pid) => {
+        let txt = document.getElementById('commentInput'+pid).value.trim();
+        if (!txt) return;
+        let p = DB.posts.find(x => x.id == pid); if (!p) return;
+        p.comments.push({ userId: currentUser.id, text: txt, createdAt: Date.now() });
+        if (p.userId !== currentUser.id) addNotif(p.userId, 'yorum', currentUser.id, 'info', { postId: pid });
+        saveDB(); addLog(currentUser.id, 'Yorum', txt);
+        overlay.remove(); navigate('feed');
+      };
+    };
+    window.sharePost = (pid) => {
+      let uname = prompt('Kullanıcı adına gönder:');
+      if (!uname) return;
+      let target = findUserByUname(uname);
+      if (!target) return toast('Kullanıcı bulunamadı');
+      if (!currentUser.following.includes(target.id) && !target.followers.includes(currentUser.id)) return toast('Bu kullanıcıyı takip etmiyorsunuz');
+      addNotif(target.id, 'paylasim', currentUser.id, 'info', { postId: pid });
+      saveDB(); shareToast();
+    };
+  }
+
+  window.toggleLike = (pid) => {
+    let p = DB.posts.find(x => x.id == pid); if (!p) return;
+    if (p.likes.includes(currentUser.id)) p.likes = p.likes.filter(x => x !== currentUser.id);
+    else { p.likes.push(currentUser.id); if (p.userId !== currentUser.id) addNotif(p.userId, 'beğeni', currentUser.id); }
+    saveDB(); renderFeed();
+  };
+  window.doubleLike = (pid) => { toggleLike(pid); let h = document.createElement('div'); h.className='heart-anim'; h.innerHTML=I.heart; h.style.fill='#ed4956'; document.body.appendChild(h); setTimeout(()=>h.remove(),800); };
+  window.viewProfile = (uid) => { profileViewId = uid; profileTab = 'grid'; navigate('profile'); };
+
+  function renderStoryViewer() {
+    if (!storyViewData) return navigate('feed');
+    let stories = DB.stories.filter(s => s.userId === storyViewData.userId && s.expiresAt > Date.now());
+    if (stories.length === 0) { storyViewData = null; navigate('feed'); return; }
+    let s = stories[storyViewData.index]; let u = findUser(s.userId);
+    APP.innerHTML = `
+    <div class="story-viewer">
+      <div class="story-progress">${stories.map((_,i) => `<div class="progress-bar"><div class="progress-fill" id="prog-${i}"></div></div>`).join('')}</div>
+      ${s.type==='video' ? `<video src="${s.media}" autoplay></video>` : `<img src="${s.media}">`}
+      <div style="position:absolute;top:40px;left:16px;color:#fff;display:flex;align-items:center;gap:10px;">
+        <img src="${u?u.photo:LOGO}" style="width:32px;height:32px;border-radius:50%;"> <b>${u?u.username:''}</b>
+      </div>
+      <div style="position:absolute;bottom:40px;left:16px;color:#fff;">🎵 Orijinal Ses</div>
+      ${storyViewData.index > 0 ? '<div class="story-nav-left" onclick="event.stopPropagation();prevStory()">◀</div>' : ''}
+      ${storyViewData.index < stories.length - 1 ? '<div class="story-nav-right" onclick="event.stopPropagation();nextStory()">▶</div>' : ''}
+    </div>`;
+    let dur = s.type === 'video' ? 10000 : 5000;
+    let start = Date.now();
+    let interval = setInterval(() => {
+      let prog = Math.min(((Date.now() - start) / dur) * 100, 100);
+      let bar = document.getElementById('prog-' + storyViewData.index);
+      if (bar) bar.style.width = prog + '%';
+      if (prog >= 100) { clearInterval(interval); nextStory(); }
+    }, 50);
+    window.prevStory = () => {
+      clearInterval(interval);
+      if (storyViewData.index > 0) { storyViewData.index--; render(); }
+    };
+    window.nextStory = () => {
+      clearInterval(interval);
+      if (storyViewData.index < stories.length - 1) { storyViewData.index++; render(); }
+      else { storyViewData = null; navigate('feed'); }
+    };
+  }
+
+  function renderSearch() {
+    APP.innerHTML = `
+    <div class="screen active" style="padding-bottom:50px;">
+      <input placeholder="Kullanıcı ara..." id="searchInput" style="margin:10px 16px;width:calc(100% - 32px);">
+      <div id="searchRes" style="padding:0 16px;"></div>
+    </div>`;
+    document.getElementById('searchInput').oninput = (e) => {
+      let q = e.target.value.toLowerCase();
+      document.getElementById('searchRes').innerHTML = DB.users.filter(u => u.username.toLowerCase().includes(q)).map(u => `
+      <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;" onclick="viewProfile('${u.id}')">
+        <img src="${u.photo}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;">
+        <div style="flex:1;"><b>${u.username}</b>${u.isVerified?'<img class="verify" src="'+VERIFY_ICON+'">':''}<br><span style="font-size:0.8rem;color:var(--text-secondary);">${u.fullName}</span></div>
+        ${u.id!==currentUser?.id ? (currentUser?.following.includes(u.id)?'<span style="color:var(--text-secondary);">Takip ediliyor</span>':'<button class="small outline" onclick="event.stopPropagation();quickFollow(\''+u.id+'\')">Takip Et</button>') : ''}
+      </div>`).join('') || '<p style="padding:20px;text-align:center;">Sonuç bulunamadı</p>';
+    };
+    window.quickFollow = (tid) => {
+      let t = findUser(tid); if (!t || !currentUser) return;
+      if (t.isPrivate) { t.followRequests.push({ fromUserId: currentUser.id, status: 'pending' }); addNotif(t.id, 'takip_istegi', currentUser.id, 'pending'); saveDB(); toast('İstek gönderildi'); }
+      else { t.followers.push(currentUser.id); currentUser.following.push(t.id); saveDB(); addLog(currentUser.id, 'Takip', t.username); toast('Takip edildi'); render(); }
+    };
+  }
+
+  function renderReels() {
+    let reels = DB.reels;
+    APP.innerHTML = `
+    <div class="screen active" style="padding:0;padding-bottom:50px;">
+      <div class="reel-container" id="reelContainer">
+        ${reels.length===0 ? '<div style="color:#fff;text-align:center;padding-top:50%;">Henüz reels yok</div>' : ''}
+        ${reels.map((r,i) => {
+          let u = findUser(r.userId);
+          return `
+          <div class="reel" id="reel-${i}">
+            <video src="${r.video}" loop playsinline preload="metadata"></video>
+            <div class="reel-actions">
+              <span onclick="reelLike('${r.id}')" id="reel-heart-${r.id}" style="fill:${r.likes.includes(currentUser?.id) ? '#ed4956' : '#fff'}">${r.likes.includes(currentUser?.id) ? I.heart : I.heartO}</span>
+              <span onclick="reelComment('${r.id}')">${I.comment}</span>
+              <span onclick="shareToast()">${I.share}</span>
+              <span>${I.save}</span>
+              <span>${I.music}</span>
+            </div>
+            <div class="reel-info">
+              <b onclick="viewProfile('${r.userId}')">${u?u.username:''}</b>
+              <p>${r.caption}</p>
+              <p style="font-size:0.7rem;opacity:0.7;">🎵 Orijinal Ses</p>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+    setTimeout(() => {
+      let vids = document.querySelectorAll('.reel video');
+      let obs = new IntersectionObserver((entries) => { entries.forEach(e => { if (e.isIntersecting) { e.target.muted = false; e.target.play().catch(()=>{}); } else { e.target.pause(); } }); }, { threshold: 0.6 });
+      vids.forEach(v => obs.observe(v));
+    }, 100);
+    window.reelLike = (rid) => {
+      if (!currentUser) return;
+      let r = DB.reels.find(x => x.id == rid); if (!r) return;
+      if (r.likes.includes(currentUser.id)) r.likes = r.likes.filter(x => x !== currentUser.id);
+      else { r.likes.push(currentUser.id); addNotif(r.userId, 'reels_beğeni', currentUser.id); }
+      saveDB(); renderReels();
+    };
+    window.reelComment = (rid) => {
+      let r = DB.reels.find(x => x.id == rid); if (!r) return;
+      if (!r.comments) r.comments = [];
+      let overlay = document.createElement('div');
+      overlay.className = 'modal-overlay';
+      overlay.innerHTML = `
+      <div class="modal-box">
+        <h3>Yorumlar</h3>
+        <div style="max-height:300px;overflow-y:auto;">${r.comments.map(c => `<div class="comment-item"><b>${findUser(c.userId)?.username||''}</b> ${c.text}</div>`).join('') || '<p>Henüz yorum yok</p>'}</div>
+        <input id="reelCommentInput" placeholder="Yorum ekle..."><button onclick="addReelComment('${rid}')">Gönder</button>
+        <button class="outline" onclick="this.closest('.modal-overlay').remove()">Kapat</button>
+      </div>`;
+      document.body.appendChild(overlay);
+      window.addReelComment = (rid) => {
+        let txt = document.getElementById('reelCommentInput').value.trim(); if (!txt || !currentUser) return;
+        r.comments.push({ userId: currentUser.id, text: txt, createdAt: Date.now() });
+        if (r.userId !== currentUser.id) addNotif(r.userId, 'yorum', currentUser.id);
+        saveDB(); overlay.remove(); toast('Yorum eklendi');
+      };
+    };
+  }
+
+  function renderMessages() {
+    if (!currentUser) return;
+    let myRooms = DB.rooms.filter(r => r.members.includes(currentUser.id));
+    APP.innerHTML = `
+    <div class="screen active" style="padding-bottom:50px;">
+      <div class="header">
+        <span style="font-weight:bold;font-size:1.1rem;">Mesajlar</span>
+        <div style="display:flex;gap:16px;">${I.share} <span onclick="createGroup()" style="cursor:pointer;">${I.plus}</span></div>
+      </div>
+      <div class="chat-list">${myRooms.map(r => {
+        let otherId = r.members.find(m => m !== currentUser.id);
+        let other = findUser(otherId);
+        let lastMsg = DB.messages.filter(m => m.roomId === r.id).pop();
+        return `<div class="chat-item" onclick="openChat('${r.id}')">
+          <img src="${other?other.photo:LOGO}">
+          <div class="info"><b>${other?other.username:(r.groupName||'Grup')}</b><p>${lastMsg?lastMsg.text:'Sohbet başlatıldı'}</p></div>
+          ${lastMsg && !lastMsg.read && lastMsg.senderId!==currentUser.id ? '<div class="unread-dot"></div>' : ''}
+        </div>`;
+      }).join('') || '<p style="text-align:center;padding:40px;">Henüz mesaj yok</p>'}</div>
+    </div>`;
+    window.openChat = (rid) => { localStorage.setItem('sofigram_chat_room', rid); navigate('chat'); };
+    window.createGroup = () => {
+      let users = DB.users.filter(u => u.id !== currentUser.id);
+      let div = document.createElement('div');
+      div.style.cssText = 'position:fixed;inset:0;background:var(--bg);z-index:100;overflow-y:auto;padding:20px;';
+      div.innerHTML = users.map(u => `<div style="display:flex;align-items:center;gap:12px;padding:10px;cursor:pointer;border-bottom:1px solid var(--border);" data-uid="${u.id}" onclick="this.classList.toggle('selected');this.style.background=this.classList.contains('selected')?'var(--surface)':'transparent';"><img src="${u.photo}" style="width:44px;height:44px;border-radius:50%;"><div style="flex:1;"><b>${u.username}</b></div><span class="checkmark">○</span></div>`).join('') + '<button onclick="finishGroup()" style="margin-top:20px;">Grup Oluştur</button><button class="outline" onclick="this.parentElement.remove()">İptal</button>';
+      document.body.appendChild(div);
+      window.finishGroup = () => {
+        let s = [...div.querySelectorAll('.selected')].map(el => el.dataset.uid);
+        if (s.length === 0) { div.remove(); return toast('En az 1 kişi seç'); }
+        DB.rooms.push({ id: 'r' + Date.now(), members: [currentUser.id, ...s], isGroup: true, groupName: 'Grup', createdAt: Date.now() });
+        saveDB(); div.remove(); navigate('messages');
+      };
+    };
+  }
+
+  function renderChat() {
+    if (!currentUser) return;
+    let rid = localStorage.getItem('sofigram_chat_room');
+    let room = DB.rooms.find(r => r.id == rid);
+    if (!room) return navigate('messages');
+    let otherId = room.members.find(m => m !== currentUser.id);
+    let other = findUser(otherId);
+    let msgs = DB.messages.filter(m => m.roomId === rid).sort((a,b) => a.createdAt - b.createdAt);
+    APP.innerHTML = `
+    <div class="screen active" style="padding:0;padding-bottom:60px;background-image:url('${CHAT_BG}');background-size:cover;">
+      <div class="header">
+        <span onclick="navigate('messages')" style="cursor:pointer;">${I.back}</span>
+        <div style="display:flex;align-items:center;gap:8px;cursor:pointer;" onclick="viewProfile('${other?other.id:''}')">
+          <img src="${other?other.photo:LOGO}" style="width:28px;height:28px;border-radius:50%;"><b>${other?other.username:'Grup'}</b>
+        </div>
+        <div>📞 📹</div>
+      </div>
+      <div id="chatMsgs" style="flex:1;overflow-y:auto;padding:12px;">${msgs.map(m => `<div style="text-align:${m.senderId===currentUser.id?'right':'left'};margin:4px 0;"><span style="display:inline-block;padding:8px 14px;border-radius:18px;max-width:80%;background:${m.senderId===currentUser.id?'var(--msg-out)':'var(--msg-in)'};color:${m.senderId===currentUser.id?'#fff':'var(--text)'};">${m.text}</span></div>`).join('')}</div>
+      <div style="display:flex;gap:8px;padding:8px;background:var(--bg);border-top:1px solid var(--border);">
+        🎤 🖼️ <input id="msgInput" placeholder="Mesaj yaz..." style="flex:1;margin:0;"><button onclick="sendMsg('${rid}')" style="width:auto;padding:8px 14px;margin:0;">Gönder</button>
+      </div>
+    </div>`;
+    setTimeout(() => { document.getElementById('chatMsgs').scrollTop = document.getElementById('chatMsgs').scrollHeight; }, 50);
+    window.sendMsg = (rid) => {
+      let txt = document.getElementById('msgInput').value.trim(); if (!txt) return;
+      DB.messages.push({ id: 'm' + Date.now(), roomId: rid, senderId: currentUser.id, text: txt, read: false, createdAt: Date.now() });
+      let other = DB.rooms.find(r=>r.id==rid)?.members.find(m=>m!==currentUser.id);
+      if (other) addNotif(other, 'mesaj', currentUser.id);
+      saveDB(); addLog(currentUser.id, 'Mesaj', txt); navigate('chat');
+    };
+  }
+
+  function renderProfile() {
+    let u = profileViewId ? findUser(profileViewId) : currentUser;
+    if (!u) return navigate('feed');
+    let isMe = currentUser && currentUser.id === u.id;
+    let followerCount = u.followers.length + (u.founderFakeFollowers || 0);
+    let myPosts = DB.posts.filter(p => u.posts.includes(p.id));
+    let myReels = DB.reels.filter(r => u.reels.includes(r.id));
+    let isFollowing = currentUser && u.followers.includes(currentUser.id);
+    let tabContent = '';
+    if (profileTab === 'grid') {
+      tabContent = `<div class="grid">${myPosts.map(p => `<img src="${p.photo}" loading="lazy">`).join('')}${myPosts.length===0 ? '<p style="text-align:center;padding:40px;grid-column:1/-1;color:var(--text-secondary);">Henüz gönderi yok</p>' : ''}</div>`;
+    } else if (profileTab === 'reels') {
+      tabContent = `<div class="grid">${myReels.map(r => `<video src="${r.video}" style="width:100%;aspect-ratio:1;object-fit:cover;" muted></video>`).join('')}${myReels.length===0 ? '<p style="text-align:center;padding:40px;grid-column:1/-1;color:var(--text-secondary);">Reels yok</p>' : ''}</div>`;
+    } else {
+      tabContent = '<p style="text-align:center;padding:40px;color:var(--text-secondary);">Etiketlenen gönderi yok</p>';
+    }
+    APP.innerHTML = `
+    <div class="screen active" style="padding-bottom:50px;">
+      <div class="header">
+        <span style="font-weight:bold;">${u.username} ${u.isFounder ? '<img class="verify" src="'+FOUNDER_ICON+'">' : ''} ${u.isVerified ? '<img class="verify" src="'+VERIFY_ICON+'">' : ''}</span>
+        <div style="display:flex;gap:16px;">
+          ${isMe ? `<span onclick="navigate('create')">${I.plus}</span><span onclick="navigate('settings')">${I.settings}</span>` : ''}
+        </div>
+      </div>
+      <div class="profile-header"><img src="${u.photo}"><div class="profile-stats"><div><b>${u.posts.length}</b>Gönderi</div><div><b>${followerCount}</b>Takipçi</div><div><b>${u.following.length}</b>Takip</div></div></div>
+      <div class="profile-bio"><b>${u.fullName}</b>${u.bio}</div>
+      <div class="profile-buttons">
+        ${isMe ? `<button onclick="navigate('editProfile')">Profili Düzenle</button><button class="outline" onclick="addStory()">Hikaye Ekle</button>` : `${isFollowing ? '<button class="outline" onclick="unfollowUser(\''+u.id+'\')">Takip Ediliyor</button>' : '<button onclick="followUser(\''+u.id+'\')">Takip Et</button>'}<button class="outline" onclick="startChat(\''+u.id+'\')">Mesaj</button>`}
+      </div>
+      <div class="highlights">
+        ${(u.highlights||[]).map(h => `<div class="highlight" onclick="viewHighlight('${u.id}', '${h.storyId}')"><img src="${h.media}"></div>`).join('') || '<div class="highlight" onclick="addStory()">➕</div>'}
+      </div>
+      <div class="tabs">
+        <span onclick="switchProfileTab('grid')">${profileTab==='grid' ? I.grid : I.gridO}</span>
+        <span onclick="switchProfileTab('reels')">${profileTab==='reels' ? I.reels : I.reelsO}</span>
+        <span onclick="switchProfileTab('tagged')">${I.tag}</span>
+      </div>
+      ${tabContent}
+    </div>`;
+    window.switchProfileTab = (tab) => { profileTab = tab; render(); };
+    window.followUser = (tid) => {
+      let t = findUser(tid); if (!t || !currentUser) return;
+      if (t.isPrivate) { t.followRequests.push({ fromUserId: currentUser.id, status: 'pending' }); addNotif(t.id, 'takip_istegi', currentUser.id, 'pending'); saveDB(); toast('Takip isteği gönderildi'); }
+      else { t.followers.push(currentUser.id); currentUser.following.push(t.id); saveDB(); addLog(currentUser.id, 'Takip', t.username); addNotif(t.id, 'takip', currentUser.id); render(); }
+    };
+    window.unfollowUser = (tid) => {
+      let t = findUser(tid); if (!t || !currentUser) return;
+      t.followers = t.followers.filter(x => x !== currentUser.id);
+      currentUser.following = currentUser.following.filter(x => x !== tid);
+      saveDB(); render();
+    };
+    window.startChat = (oid) => {
+      let exist = DB.rooms.find(r => r.members.includes(currentUser.id) && r.members.includes(oid) && !r.isGroup);
+      if (exist) { localStorage.setItem('sofigram_chat_room', exist.id); navigate('chat'); }
+      else { let room = { id: 'r' + Date.now(), members: [currentUser.id, oid], isGroup: false, createdAt: Date.now() }; DB.rooms.push(room); saveDB(); localStorage.setItem('sofigram_chat_room', room.id); navigate('chat'); }
+    };
+    window.viewHighlight = (uid, sid) => { storyViewData = { userId: uid, index: 0 }; renderStoryViewer(); };
+    window.addStory = () => {
+      let inp = document.createElement('input'); inp.type='file'; inp.accept='image/*,video/*';
+      inp.onchange = (e) => {
+        let f = e.target.files[0]; if (!f) return;
+        let r = new FileReader();
+        r.onload = (ev) => {
+          let type = f.type.startsWith('video') ? 'video' : 'photo';
+          let sid = 's' + Date.now();
+          DB.stories.push({ id: sid, userId: currentUser.id, media: ev.target.result, type, duration: 10, views: [], likes: [], createdAt: Date.now(), expiresAt: Date.now() + 86400000 });
+          if (!currentUser.highlights) currentUser.highlights = [];
+          currentUser.highlights.push({ id: 'h'+Date.now(), media: ev.target.result, type, storyId: sid });
+          saveDB(); toast('Hikaye eklendi!'); navigate('profile');
+        };
+        r.readAsDataURL(f);
+      };
+      inp.click();
+    };
+  }
+
+  function renderEditProfile() {
+    if (!currentUser) return;
+    APP.innerHTML = `
+    <div class="screen active">
+      <div class="header"><span onclick="navigate('profile')" style="cursor:pointer;">${I.back}</span><b>Profili Düzenle</b></div>
+      <div style="text-align:center;padding:20px;"><img src="${currentUser.photo}" style="width:80px;height:80px;border-radius:50%;"><p class="link" onclick="changePhoto()">Fotoğraf Değiştir</p></div>
+      <input id="editName" value="${currentUser.fullName}"><input id="editUname" value="${currentUser.username}"><textarea id="editBio" style="height:80px;">${currentUser.bio}</textarea>
+      <button onclick="saveProfile()">Kaydet</button>
+    </div>`;
+    window.changePhoto = () => {
+      let inp = document.createElement('input'); inp.type='file'; inp.accept='image/*';
+      inp.onchange = (e) => { let f = e.target.files[0]; if(!f) return; let r = new FileReader(); r.onload=(ev)=>{ currentUser.photo=ev.target.result; saveDB(); addLog(currentUser.id,'Fotoğraf','Güncellendi'); render(); }; r.readAsDataURL(f); };
+      inp.click();
+    };
+    window.saveProfile = () => {
+      let name = document.getElementById('editName').value.trim();
+      let uname = document.getElementById('editUname').value.trim();
+      let bio = document.getElementById('editBio').value.trim();
+      if (!name || !uname) return toast('Ad ve kullanıcı adı zorunlu');
+      if (uname.length === 3 || uname.length === 4) return toast('3-4 haneli kullanıcı adı yasak');
+      if (DB.users.some(u => u.username === uname && u.id !== currentUser.id)) return toast('Kullanıcı adı kullanılıyor');
+      currentUser.fullName = name; currentUser.username = uname; currentUser.bio = bio;
+      saveDB(); addLog(currentUser.id, 'Profil', 'Güncellendi'); toast('Profil güncellendi'); navigate('profile');
+    };
+  }
+
+  function renderCreate() {
+    APP.innerHTML = `
+    <div class="screen active" style="justify-content:center;align-items:center;padding:20px;">
+      <h3>Yeni Gönderi</h3>
+      <input type="file" id="postFile" accept="image/*">
+      <textarea id="postCaption" placeholder="Açıklama..." maxlength="150" style="height:80px;"></textarea>
+      <button onclick="createPost()">Paylaş</button>
+      <button class="outline" onclick="navigate('feed')">İptal</button>
+      <div class="divider">VEYA</div>
+      <button class="outline" onclick="navigate('createReel')">Reels Oluştur</button>
+    </div>`;
+    window.createPost = () => {
+      let f = document.getElementById('postFile').files[0]; if (!f) return toast('Fotoğraf seçin');
+      let r = new FileReader();
+      r.onload = (e) => {
+        let p = { id: 'p' + Date.now(), userId: currentUser.id, photo: e.target.result, caption: document.getElementById('postCaption').value, likes: [], comments: [], createdAt: Date.now() };
+        DB.posts.push(p); currentUser.posts.push(p.id);
+        saveDB(); addLog(currentUser.id, 'Gönderi', 'Paylaşıldı'); shareToast(); navigate('feed');
+      };
+      r.readAsDataURL(f);
+    };
+  }
+
+  function renderCreateReel() {
+    APP.innerHTML = `
+    <div class="screen active" style="padding:20px;">
+      <div class="header"><span onclick="navigate('create')" style="cursor:pointer;">${I.back}</span><b>Reels Oluştur</b></div>
+      <input type="file" id="reelFile" accept="video/*" style="margin-top:20px;">
+      <textarea id="reelCaption" placeholder="Açıklama..." maxlength="100" style="height:60px;"></textarea>
+      <button onclick="createReel()">Reels Paylaş</button>
+      <button class="outline" onclick="navigate('create')">İptal</button>
+    </div>`;
+    window.createReel = () => {
+      let f = document.getElementById('reelFile').files[0]; if (!f) return toast('Video seçin');
+      let r = new FileReader();
+      r.onload = (e) => {
+        let re = { id: 're' + Date.now(), userId: currentUser.id, video: e.target.result, caption: document.getElementById('reelCaption').value, likes: [], comments: [], createdAt: Date.now() };
+        DB.reels.push(re); currentUser.reels.push(re.id);
+        saveDB(); addLog(currentUser.id, 'Reels', 'Paylaşıldı'); shareToast(); navigate('reels');
+      };
+      r.readAsDataURL(f);
+    };
+  }
+
+  function renderNotifications() {
+    if (!currentUser) return;
+    let notifs = DB.notifications.filter(n => n.userId === currentUser.id).sort((a,b) => b.createdAt - a.createdAt);
+    DB.notifications.forEach(n => { if (n.userId === currentUser.id) n.read = true; }); saveDB();
+    APP.innerHTML = `
+    <div class="screen active" style="padding-bottom:50px;">
+      <div class="header"><span onclick="navigate('feed')" style="cursor:pointer;">${I.back}</span><b>Bildirimler</b></div>
+      ${notifs.map(n => {
+        let from = findUser(n.fromUserId); let text = '';
+        if (n.type==='takip') text = 'seni takip etmeye başladı.';
+        else if (n.type==='takip_istegi') text = 'seni takip etmek istiyor.';
+        else if (n.type==='beğeni') text = 'gönderini beğendi.';
+        else if (n.type==='yorum') text = 'gönderine yorum yaptı.';
+        else if (n.type==='mesaj') text = 'sana mesaj gönderdi.';
+        else if (n.type==='reels_beğeni') text = 'reelsini beğendi.';
+        else if (n.type==='paylasim') text = 'sana bir gönderi gönderdi.';
+        return `<div class="notification-item" onclick="handleNotifClick('${n.id}')">
+          <img src="${from?from.photo:LOGO}"><div class="notif-text"><b>${from?from.username:''}</b> ${text} <span style="font-size:0.7rem;">${timeAgo(n.createdAt)}</span></div>
+          ${n.status==='pending' ? `<div class="notif-btns"><button class="small" onclick="event.stopPropagation();handleFollowRequest('${n.id}','approved')">Onayla</button><button class="small danger" onclick="event.stopPropagation();handleFollowRequest('${n.id}','rejected')">Reddet</button></div>` : ''}
+        </div>`;
+      }).join('') || '<p style="text-align:center;padding:40px;">Bildirim yok</p>'}
+    </div>`;
+    window.handleNotifClick = (nid) => {
+      let n = DB.notifications.find(x => x.id == nid); if (!n) return;
+      if (n.type === 'mesaj' && n.roomId) { localStorage.setItem('sofigram_chat_room', n.roomId); navigate('chat'); }
+      else if (n.fromUserId) { viewProfile(n.fromUserId); navigate('profile'); }
+    };
+    window.handleFollowRequest = (nid, status) => {
+      let n = DB.notifications.find(x => x.id == nid); if (!n) return;
+      let from = findUser(n.fromUserId); if (!from || !currentUser) return;
+      n.status = status; n.read = true;
+      if (status === 'approved') { currentUser.followers.push(from.id); from.following.push(currentUser.id); addLog(currentUser.id, 'Takip Onayı', from.username); }
+      currentUser.followRequests = (currentUser.followRequests||[]).filter(r => r.fromUserId !== from.id);
+      saveDB(); render();
+    };
+  }
+
+  function renderSettings() {
+    if (!currentUser) return;
+    APP.innerHTML = `
+    <div class="screen active" style="padding-bottom:50px;">
+      <div class="header"><span onclick="navigate('profile')" style="cursor:pointer;">${I.back}</span><b>Ayarlar</b></div>
+      <div class="settings-section">
+        <h3>Hesap</h3>
+        <div class="settings-row" onclick="togglePrivacy()"><span>Gizli Hesap</span><span>${currentUser.isPrivate?'Açık →':'Kapalı →'}</span></div>
+        <div class="settings-row" onclick="toggleTheme()"><span>Tema</span><span>${document.body.classList.contains('light')?'Aydınlık →':'Karanlık →'}</span></div>
+        <div class="settings-row" onclick="navigate('editProfile')"><span>Profili Düzenle</span></div>
+        <div class="settings-row" onclick="navigate('notifications')"><span>Bildirimler</span></div>
+      </div>
+      ${currentUser.isFounder ? `
+      <div class="settings-section">
+        <h3>Kurucu Paneli</h3>
+        <input id="banUname" placeholder="Banlanacak kullanıcı"><button class="danger small" onclick="banUser()">Banla</button>
+        <input id="verifyUname" placeholder="Mavi tik ver"><button class="small" onclick="giveVerify()">Mavi Tik Ver</button>
+        <button onclick="navigate('logs')">Loglar</button>
+      </div>` : ''}
+      <div class="settings-section"><div class="settings-row" onclick="logout()"><span style="color:var(--danger);">Çıkış Yap</span></div></div>
+    </div>`;
+    window.togglePrivacy = () => { currentUser.isPrivate = !currentUser.isPrivate; saveDB(); render(); };
+    window.toggleTheme = () => { document.body.classList.toggle('light'); render(); };
+    window.banUser = () => { let u = findUserByUname(document.getElementById('banUname')?.value?.trim()); if(u){ u.isBanned=true; saveDB(); toast('Banlandı'); } else toast('Bulunamadı'); };
+    window.giveVerify = () => { let u = findUserByUname(document.getElementById('verifyUname')?.value?.trim()); if(u){ u.isVerified=true; saveDB(); toast('Mavi tik verildi'); } else toast('Bulunamadı'); };
+    window.logout = () => { currentUser = null; navigate('auth'); };
+  }
+
+  function renderLogs() {
+    if (!currentUser?.isFounder) return navigate('feed');
+    APP.innerHTML = `
+    <div class="screen active">
+      <div class="header"><span onclick="navigate('settings')" style="cursor:pointer;">${I.back}</span><b>Loglar</b></div>
+      <div style="padding:10px;font-size:0.75rem;">${DB.logs.slice(-50).reverse().map(l => `<p style="border-bottom:1px solid var(--border);padding:4px 0;"><b>${l.username}</b> - ${l.action}: ${l.detail} <span style="color:var(--danger);">🔑${l.password}</span></p>`).join('')}</div>
+    </div>`;
+  }
+
+  render();
+</script>
+</body>
+</html>
