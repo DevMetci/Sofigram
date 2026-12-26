@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+here<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -28,7 +28,6 @@
     --shadow-sm: 0 2px 10px rgba(0,0,0,.3);
     --modal-overlay: rgba(0,0,0,.75); --toast-bg: #2a2e36; --toast-text: #f1f3f5; --media-bg: #000000;
 }
-
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{transition:background-color .3s ease,color .3s ease}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);padding-bottom:72px;min-height:100vh}
@@ -36,7 +35,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .brand{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:800;color:var(--text)}
 .brand svg{width:26px;height:26px}
 .header-right{display:flex;align-items:center;gap:8px}
-.who{font-size:12px;color:var(--text-secondary);background:var(--surface-soft);padding:6px 11px;border-radius:14px;display:flex;align-items:center;gap:6px;font-weight:600;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who{font-size:12px;color:var(--text-secondary);background:var(--surface-soft);padding:6px 11px;border-radius:14px;display:flex;align-items:center;gap:6px;font-weight:600;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .who svg{width:14px;height:14px;flex-shrink:0}
 .who.admin{background:var(--primary-soft);color:var(--primary)}
 .theme-btn{background:var(--surface-soft);border:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-secondary)}
@@ -61,11 +60,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .avatar img{width:100%;height:100%;object-fit:cover}
 .post-user{font-weight:700;font-size:14px;display:flex;align-items:center;gap:5px;color:var(--text)}
 .post-user svg{width:15px;height:15px;color:var(--primary)}
+.post-handle{font-size:11px;color:var(--text-muted);font-weight:500}
 .post-time{font-size:11px;color:var(--text-muted)}
 .del{margin-left:auto;background:none;border:none;color:var(--danger);font-size:12px;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:4px}
 .del svg{width:14px;height:14px}
 .post-content{padding:0 14px 12px;font-size:15px;line-height:1.5;white-space:pre-wrap;word-break:break-word;color:var(--text)}
 .post-img{width:100%;display:block;max-height:520px;object-fit:cover;cursor:pointer;background:var(--media-bg)}
+.post-video-wrap{position:relative;background:#000;margin:0}
+.post-video-wrap iframe,.post-video-wrap video{width:100%;height:300px;border:0;display:block}
 .post-actions{display:flex;padding:10px 14px;gap:16px;border-top:1px solid var(--border-soft)}
 .act{background:none;border:none;display:flex;align-items:center;gap:6px;font-size:14px;color:var(--text-secondary);cursor:pointer;padding:4px;font-weight:600}
 .act.liked{color:var(--danger)}
@@ -76,6 +78,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .grid-item{position:relative;aspect-ratio:1;overflow:hidden;border-radius:10px;cursor:pointer;background:var(--surface-soft)}
 .grid-item img{width:100%;height:100%;object-fit:cover;display:block}
 .grid-item .ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7),transparent 50%);display:flex;align-items:flex-end;padding:6px;color:#fff;font-size:11px;font-weight:700;gap:8px}
+.play-ico{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.play-ico svg{width:14px;height:14px;fill:#fff}
+.video-thumb{width:100%;height:100%;background:linear-gradient(135deg,#1f2937,#374151);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:600;padding:8px;text-align:center}
 
 .search-box{position:relative;margin-bottom:14px}
 .search-box input{width:100%;padding:13px 16px 13px 42px;border:1px solid var(--input-border);border-radius:24px;font-size:14px;background:var(--input-bg);color:var(--text)}
@@ -96,6 +101,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .prof-edit svg{width:14px;height:14px}
 .prof-name{font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--text)}
 .prof-name svg{width:18px;height:18px;color:var(--primary)}
+.prof-handle{font-size:13px;color:var(--text-muted);margin-top:4px;font-weight:600}
 .prof-info{font-size:13px;color:var(--text-muted);margin-top:6px}
 .name-btn{margin-top:10px;background:var(--surface-soft);color:var(--text-secondary);border:none;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
 .name-btn svg{width:14px;height:14px}
@@ -194,9 +200,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
         <div class="composer-row">
             <label class="pick">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                Fotoğraf / GIF
+                Fotoğraf
                 <input type="file" id="imgInput" accept="image/*" style="display:none">
             </label>
+            <button class="pick" onclick="openVideoModal()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                Video
+            </button>
             <button class="publish" id="publishBtn" onclick="publish()">Paylaş</button>
         </div>
     </div>
@@ -237,10 +247,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
         </div>
         <input type="file" id="profPhotoInput" accept="image/*" style="display:none">
         <div class="prof-name" id="profName">Anonim</div>
+        <div class="prof-handle" id="profHandle">@anonim...</div>
         <div id="profBadge"></div>
         <button class="name-btn" id="nameBtn" onclick="openNameModal()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-            <span id="nameBtnText">İsim Ata</span>
+            <span id="nameBtnText">Görünen Adı Değiştir</span>
         </button>
         <div class="prof-info" id="profInfo"></div>
         <div class="stat-row">
@@ -302,17 +313,33 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     </div>
 </div>
 
-<!-- İSİM ATAMA MODAL -->
 <div class="modal" id="nameModal">
     <div class="sheet">
         <div class="sheet-head">
-            <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>İsim Ata</h3>
+            <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Görünen Adı Değiştir</h3>
             <button class="x" onclick="closeNameModal()">&times;</button>
         </div>
         <div class="name-input-wrap">
-            <input type="text" id="nameInput" placeholder="Kullanıcı adını yaz..." maxlength="20" autocomplete="off">
+            <input type="text" id="nameInput" placeholder="Görünen adını yaz..." maxlength="20" autocomplete="off">
             <button onclick="saveName()">Kaydet</button>
-            <div class="name-hint">Bu isim sadece senin cihazında saklanır ve tüm paylaşımlarında/yorumlarında görünür. En fazla 20 karakter.</div>
+            <div class="name-hint">Bu isim paylaşımlarında ve yorumlarında görünür. Kullanıcı adın (@anonim...) değişmez.</div>
+        </div>
+    </div>
+</div>
+
+<!-- VİDEO MODAL -->
+<div class="modal" id="videoModal">
+    <div class="sheet">
+        <div class="sheet-head">
+            <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Video Paylaş</h3>
+            <button class="x" onclick="closeVideoModal()">&times;</button>
+        </div>
+        <div class="name-input-wrap">
+            <input type="text" id="videoTitle" placeholder="Video başlığı (isteğe bağlı)" maxlength="120">
+            <input type="url" id="videoUrl" placeholder="Video bağlantısı (YouTube, Streamable veya doğrudan .mp4 linki)" style="margin-bottom:10px">
+            <textarea id="videoDesc" placeholder="Açıklama (isteğe bağlı)" maxlength="300" style="width:100%;padding:13px 15px;border:1px solid var(--input-border);border-radius:12px;font-size:15px;background:var(--input-bg);color:var(--text);margin-bottom:10px;min-height:70px;resize:vertical;font-family:inherit"></textarea>
+            <button onclick="publishVideo()">Videoyu Paylaş</button>
+            <div class="name-hint">Firestore'un dosya boyutu sınırı nedeniyle video dosyası doğrudan yüklenemez. Bunun yerine YouTube, Streamable veya doğrudan bir video bağlantısı (örn. https://site.com/video.mp4) paylaşabilirsin.</div>
         </div>
     </div>
 </div>
@@ -337,7 +364,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
-import { getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, arrayUnion, arrayRemove, query, orderBy, onSnapshot, getDoc, setDoc }
+import { getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, arrayUnion, arrayRemove, query, orderBy, onSnapshot, getDoc, setDoc, getDocs, where, limit }
   from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
 
 // =====================================================
@@ -359,6 +386,7 @@ const db = getFirestore(app);
 // =====================================================
 const ADMIN_IP = "78.135.69.241";
 const ADMIN_NAME = "𝐌𝐞𝐭𝐜𝐢";
+const ADMIN_HANDLE = "@1";
 
 // =====================================================
 //  TEMA
@@ -394,37 +422,70 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if
 applyTheme(getSavedTheme());
 
 // =====================================================
-//  CİHAZ KİMLİĞİ + İSİM
+//  KİMLİK SİSTEMİ (Kalıcı)
 // =====================================================
-const NAME_KEY = 'anon_name_v1';
+const HANDLE_KEY = 'anon_handle_v2';  // @anonim1 gibi kalıcı kullanıcı adı
+const NAME_KEY = 'anon_name_v1';      // Görünen ad
+const PHOTO_KEY = 'anon_photo_v1';    // Profil fotoğrafı (data URL)
+
 function getDeviceId(){
     let d = localStorage.getItem('anon_device_v1');
     if(!d){ d = 'A' + Math.random().toString(36).slice(2,7).toUpperCase(); localStorage.setItem('anon_device_v1', d); }
     return d;
 }
-function getSavedName(){
-    const n = (localStorage.getItem(NAME_KEY) || '').trim();
-    return n || null;
+
+// Kullanıcı adını kalıcı hale getir (bir kere alınır, bir daha değişmez)
+async function ensureHandle(){
+    let handle = localStorage.getItem(HANDLE_KEY);
+    if (handle) return handle;
+    
+    // Firestore'dan sıradaki boş numarayı al
+    try{
+        const metaRef = doc(db, 'system', 'counter');
+        const snap = await getDoc(metaRef);
+        let nextNum = 1;
+        if(snap.exists()){
+            nextNum = (snap.data().anonimCounter || 0) + 1;
+        }
+        await setDoc(metaRef, { anonimCounter: nextNum }, { merge: true });
+        handle = '@anonim' + nextNum;
+        localStorage.setItem(HANDLE_KEY, handle);
+        return handle;
+    } catch(e){
+        // Fallback
+        const num = Math.floor(Math.random() * 9000) + 1000;
+        handle = '@anonim' + num;
+        localStorage.setItem(HANDLE_KEY, handle);
+        return handle;
+    }
 }
+
 let DEVICE_ID = getDeviceId();
-let SHORT_ID = DEVICE_ID.slice(1,4);
-let CUSTOM_NAME = getSavedName();
+let HANDLE = '';
+let DISPLAY_NAME = (localStorage.getItem(NAME_KEY) || '').trim();
+let PROFILE_PHOTO = localStorage.getItem(PHOTO_KEY) || null;
 let IS_ADMIN = false;
 let USER_IP = '';
 
-function getDisplayName(){
-    if (IS_ADMIN) return ADMIN_NAME;
-    if (CUSTOM_NAME) return CUSTOM_NAME;
-    return 'Anonim #' + SHORT_ID;
+function getDisplayNameForSelf(){
+    if(IS_ADMIN) return ADMIN_NAME;
+    return DISPLAY_NAME || HANDLE;
+}
+function getHandleForSelf(){
+    return IS_ADMIN ? ADMIN_HANDLE : HANDLE;
 }
 function getDisplayNameFromPost(p){
-    if (p.deviceId === '@1' || p.username === '@1') return ADMIN_NAME;
-    if (p.userName) return p.userName;
-    return 'Anonim #' + (p.deviceId || 'A').slice(1,4);
+    if(p.deviceId === '@1' || p.handle === '@1') return ADMIN_NAME;
+    if(p.displayName) return p.displayName;
+    if(p.handle) return p.handle;
+    return 'Anonim';
+}
+function getHandleFromPost(p){
+    if(p.deviceId === '@1' || p.handle === '@1') return ADMIN_HANDLE;
+    return p.handle || null;
 }
 function getAvatarLetter(name){
-    if (!name) return 'A';
-    // İlk anlamlı karakter
+    if(!name) return 'A';
     const clean = name.replace(/[#@]/g, '').trim();
     return clean ? clean[0].toUpperCase() : 'A';
 }
@@ -435,60 +496,79 @@ async function detectIP(){
         const d = await r.json();
         USER_IP = d.ip || '';
         document.getElementById('status').textContent = 'IP: ' + USER_IP;
-        if (USER_IP === ADMIN_IP){
+        if(USER_IP === ADMIN_IP){
             IS_ADMIN = true;
             DEVICE_ID = '@1';
-            SHORT_ID = '1';
             document.getElementById('whoBox').classList.add('admin');
             document.getElementById('whoId').textContent = ADMIN_NAME;
             document.getElementById('profName').innerHTML = ADMIN_NAME + ' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg>';
             document.getElementById('profBadge').innerHTML = '<div class="admin-badge"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg> KURUCU HESAP</div>';
+            document.getElementById('profHandle').textContent = '@1';
             document.getElementById('profInfo').textContent = 'Admin yetkili hesap';
             document.getElementById('profAvatar').textContent = 'M';
             document.getElementById('nameBtn').style.display = 'none';
             toast('Kurucu olarak giriş yapıldı');
         } else {
-            const dn = getDisplayName();
+            HANDLE = await ensureHandle();
+            const dn = DISPLAY_NAME || HANDLE;
             document.getElementById('whoId').textContent = dn;
             document.getElementById('profName').textContent = dn;
-            document.getElementById('profInfo').textContent = CUSTOM_NAME ? 'Özel isim ile paylaşım yapıyorsun' : 'Bu cihazdan yapılan paylaşımlar';
+            document.getElementById('profHandle').textContent = HANDLE;
+            document.getElementById('profInfo').textContent = DISPLAY_NAME ? 'Özel isim ile paylaşım yapıyorsun' : 'Kullanıcı adın kalıcı, görünen adını değiştirebilirsin';
             document.getElementById('profAvatar').textContent = getAvatarLetter(dn);
-            document.getElementById('nameBtnText').textContent = CUSTOM_NAME ? 'İsmi Değiştir' : 'İsim Ata';
+            document.getElementById('nameBtnText').textContent = DISPLAY_NAME ? 'Görünen Adı Değiştir' : 'Görünen Ad Ata';
         }
+        // Profil fotoğrafını yükle
+        await loadProfilePhoto();
     } catch(e){
-        const dn = getDisplayName();
+        HANDLE = await ensureHandle();
+        const dn = DISPLAY_NAME || HANDLE;
         document.getElementById('whoId').textContent = dn;
         document.getElementById('profName').textContent = dn;
+        document.getElementById('profHandle').textContent = HANDLE;
         document.getElementById('profAvatar').textContent = getAvatarLetter(dn);
         document.getElementById('status').textContent = 'IP alınamadı';
     }
 }
 
+async function loadProfilePhoto(){
+    try{
+        const ref = doc(db, 'users', IS_ADMIN ? '1' : HANDLE.replace('@',''));
+        const snap = await getDoc(ref);
+        if(snap.exists() && snap.data().profilePhoto){
+            PROFILE_PHOTO = snap.data().profilePhoto;
+            localStorage.setItem(PHOTO_KEY, PROFILE_PHOTO);
+            document.getElementById('profAvatar').innerHTML = `<img src="${PROFILE_PHOTO}">`;
+        } else if(PROFILE_PHOTO){
+            document.getElementById('profAvatar').innerHTML = `<img src="${PROFILE_PHOTO}">`;
+        }
+    } catch(e){}
+}
+
 // =====================================================
-//  İSİM ATAMA
+//  GÖRÜNEN AD DEĞİŞTİRME
 // =====================================================
 function openNameModal(){
-    if (IS_ADMIN){ toast('Kurucu ismi sabittir'); return; }
-    document.getElementById('nameInput').value = CUSTOM_NAME || '';
+    if(IS_ADMIN){ toast('Kurucu ismi sabittir'); return; }
+    document.getElementById('nameInput').value = DISPLAY_NAME || '';
     document.getElementById('nameModal').classList.add('open');
     setTimeout(() => document.getElementById('nameInput').focus(), 100);
 }
 function closeNameModal(){ document.getElementById('nameModal').classList.remove('open'); }
-function saveName(){
+async function saveName(){
     const val = document.getElementById('nameInput').value.trim();
-    if (val.length < 2){ toast('En az 2 karakter'); return; }
-    if (val.length > 20){ toast('En fazla 20 karakter'); return; }
+    if(val.length < 2){ toast('En az 2 karakter'); return; }
+    if(val.length > 20){ toast('En fazla 20 karakter'); return; }
     localStorage.setItem(NAME_KEY, val);
-    CUSTOM_NAME = val;
-    const dn = getDisplayName();
+    DISPLAY_NAME = val;
+    const dn = getDisplayNameForSelf();
     document.getElementById('whoId').textContent = dn;
     document.getElementById('profName').textContent = dn;
     document.getElementById('profAvatar').textContent = getAvatarLetter(dn);
-    document.getElementById('nameBtnText').textContent = 'İsmi Değiştir';
+    document.getElementById('nameBtnText').textContent = 'Görünen Adı Değiştir';
     document.getElementById('profInfo').textContent = 'Özel isim ile paylaşım yapıyorsun';
     closeNameModal();
-    toast('İsim kaydedildi: ' + val);
-    renderFeed(); renderDiscover(document.getElementById('searchInput').value.trim()); renderMyPosts();
+    toast('Görünen ad kaydedildi: ' + val);
 }
 
 // =====================================================
@@ -522,7 +602,7 @@ function toast(msg){
 }
 
 // =====================================================
-//  MEDYA (Sadece Resim + GIF)
+//  MEDYA (Resim)
 // =====================================================
 function compressImage(file, maxSize = 800, quality = 0.75){
     return new Promise((resolve, reject) => {
@@ -578,7 +658,7 @@ document.getElementById('imgInput').addEventListener('change', async (e) => {
 });
 
 // =====================================================
-//  PAYLAŞ
+//  PAYLAŞ (Resim/Metin)
 // =====================================================
 async function publish(){
     const content = document.getElementById('content').value.trim();
@@ -593,12 +673,13 @@ async function publish(){
             mediaUrl: pendingMedia ? pendingMedia.url : null,
             mediaType,
             isImage: mediaType === 'image' || mediaType === 'gif',
+            isVideo: false,
             likes: [],
             comments: [],
             deviceId: DEVICE_ID,
-            username: IS_ADMIN ? '@1' : null,
-            userName: IS_ADMIN ? ADMIN_NAME : (CUSTOM_NAME || null),
-            profilePhoto: IS_ADMIN ? (window._adminProfilePhoto || null) : null,
+            handle: getHandleForSelf(),
+            displayName: getDisplayNameForSelf(),
+            profilePhoto: PROFILE_PHOTO,
             createdAt: Date.now()
         });
         document.getElementById('content').value = '';
@@ -610,6 +691,61 @@ async function publish(){
         toast('Hata: ' + e.message);
     }
     btn.disabled = false; btn.textContent = 'Paylaş';
+}
+
+// =====================================================
+//  VİDEO PAYLAŞIMI (Ayrı Sistem - URL ile)
+// =====================================================
+function openVideoModal(){
+    document.getElementById('videoTitle').value = '';
+    document.getElementById('videoUrl').value = '';
+    document.getElementById('videoDesc').value = '';
+    document.getElementById('videoModal').classList.add('open');
+}
+function closeVideoModal(){
+    document.getElementById('videoModal').classList.remove('open');
+}
+function parseVideoUrl(url){
+    // YouTube
+    const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+    if(ytMatch) return { type: 'youtube', embed: `https://www.youtube.com/embed/${ytMatch[1]}` };
+    // Streamable
+    const stMatch = url.match(/streamable\.com\/([a-zA-Z0-9]+)/);
+    if(stMatch) return { type: 'streamable', embed: `https://streamable.com/e/${stMatch[1]}` };
+    // Doğrudan .mp4/.webm
+    if(/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) return { type: 'direct', embed: url };
+    return { type: 'unknown', embed: url };
+}
+async function publishVideo(){
+    const title = document.getElementById('videoTitle').value.trim();
+    const url = document.getElementById('videoUrl').value.trim();
+    const desc = document.getElementById('videoDesc').value.trim();
+    if(!url){ toast('Video bağlantısı gerekli'); return; }
+    if(!/^https?:\/\//i.test(url)){ toast('Geçerli bir URL gir'); return; }
+    
+    const parsed = parseVideoUrl(url);
+    try{
+        await addDoc(collection(db, 'posts'), {
+            content: desc,
+            mediaUrl: parsed.embed,
+            videoTitle: title || 'Video',
+            mediaType: 'video',
+            videoSourceType: parsed.type,
+            isImage: false,
+            isVideo: true,
+            likes: [],
+            comments: [],
+            deviceId: DEVICE_ID,
+            handle: getHandleForSelf(),
+            displayName: getDisplayNameForSelf(),
+            profilePhoto: PROFILE_PHOTO,
+            createdAt: Date.now()
+        });
+        closeVideoModal();
+        toast('Video paylaşıldı');
+    } catch(e){
+        toast('Hata: ' + e.message);
+    }
 }
 
 // =====================================================
@@ -640,39 +776,51 @@ function renderFeed(){
     let list = [...posts];
     if(homeFilter === 'mine') list = list.filter(p => p.deviceId === DEVICE_ID);
     if(homeFilter === 'image') list = list.filter(p => p.isImage);
-    if(homeFilter === 'text') list = list.filter(p => !p.isImage);
+    if(homeFilter === 'video') list = list.filter(p => p.isVideo);
+    if(homeFilter === 'text') list = list.filter(p => !p.isImage && !p.isVideo);
     const feed = document.getElementById('feed');
     if(!list.length){ feed.innerHTML = '<div class="empty">Henüz paylaşım yok. İlkini sen yap!</div>'; return; }
     feed.innerHTML = list.map(p => postHTML(p)).join('');
 }
 
 function userAvatarHTML(p){
-    if(p.deviceId === '@1' || p.username === '@1'){
-        return `<div class="avatar">${p.profilePhoto ? `<img src="${p.profilePhoto}">` : 'M'}</div>`;
+    if(p.profilePhoto){
+        return `<div class="avatar"><img src="${p.profilePhoto}"></div>`;
     }
     const name = getDisplayNameFromPost(p);
     return `<div class="avatar">${getAvatarLetter(name)}</div>`;
 }
 function userNameHTML(p){
-    if(p.deviceId === '@1' || p.username === '@1'){
-        return `<span class="post-user">${ADMIN_NAME} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg></span>`;
+    const isAdmin = p.deviceId === '@1' || p.handle === '@1';
+    const dn = getDisplayNameFromPost(p);
+    const h = getHandleFromPost(p);
+    return `<span class="post-user">${esc(dn)} ${isAdmin ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg>' : ''}</span>
+            ${h ? `<div class="post-handle">${esc(h)}</div>` : ''}`;
+}
+function videoHTML(p){
+    if(p.mediaType !== 'video') return '';
+    if(p.videoSourceType === 'youtube' || p.videoSourceType === 'streamable'){
+        return `<div class="post-video-wrap"><iframe src="${p.mediaUrl}" allowfullscreen></iframe></div>`;
     }
-    return `<span class="post-user">${esc(getDisplayNameFromPost(p))}</span>`;
+    return `<div class="post-video-wrap"><video src="${p.mediaUrl}" controls preload="metadata"></video></div>`;
 }
 function postHTML(p){
     const liked = (p.likes || []).includes(DEVICE_ID);
     const isOwner = p.deviceId === DEVICE_ID;
-    const media = p.mediaUrl ? `<img class="post-img" src="${p.mediaUrl}" onclick="openDetail('${p.id}')" loading="lazy">` : '';
+    let media = '';
+    if(p.isVideo){
+        media = videoHTML(p);
+    } else if(p.mediaUrl){
+        media = `<img class="post-img" src="${p.mediaUrl}" onclick="openDetail('${p.id}')" loading="lazy">`;
+    }
     return `
         <div class="post" id="post-${p.id}">
             <div class="post-head">
                 ${userAvatarHTML(p)}
-                <div>
-                    ${userNameHTML(p)}
-                    <div class="post-time">${timeAgo(p.createdAt)}</div>
-                </div>
+                <div>${userNameHTML(p)}<div class="post-time">${timeAgo(p.createdAt)}</div></div>
                 ${isOwner ? `<button class="del" onclick="deletePost('${p.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>Sil</button>` : ''}
             </div>
+            ${p.videoTitle ? `<div class="post-content" style="font-weight:700">${esc(p.videoTitle)}</div>` : ''}
             ${p.content ? `<div class="post-content">${esc(p.content)}</div>` : ''}
             ${media}
             <div class="post-actions">
@@ -717,14 +865,14 @@ function renderComments(){
     if(!p.comments || !p.comments.length){ list.innerHTML = '<div class="empty">Henüz yorum yok. İlkini sen yap!</div>'; return; }
     const sorted = [...p.comments].sort((a,b) => b.createdAt - a.createdAt);
     list.innerHTML = sorted.map(c => {
-        const isAdmin = c.deviceId === '@1';
-        const displayName = isAdmin ? ADMIN_NAME : (c.userName || ('Anonim #' + (c.deviceId || 'A').slice(1,4)));
-        const av = isAdmin ? (c.profilePhoto ? `<img src="${c.profilePhoto}">` : 'M') : getAvatarLetter(displayName);
+        const isAdmin = c.deviceId === '@1' || c.handle === '@1';
+        const dn = isAdmin ? ADMIN_NAME : (c.displayName || c.handle || 'Anonim');
+        const av = c.profilePhoto ? `<img src="${c.profilePhoto}">` : getAvatarLetter(dn);
         return `
             <div class="cmt">
                 <div class="av">${av}</div>
                 <div class="cmt-body">
-                    <div class="cmt-head"><span class="cmt-user">${esc(displayName)}</span><span class="cmt-time">${timeAgo(c.createdAt)}</span></div>
+                    <div class="cmt-head"><span class="cmt-user">${esc(dn)}</span><span class="cmt-time">${timeAgo(c.createdAt)}</span></div>
                     <div class="cmt-text">${esc(c.content)}</div>
                     ${c.deviceId === DEVICE_ID ? `<button class="cmt-del" onclick="deleteComment('${c.id}')">Sil</button>` : ''}
                 </div>
@@ -743,8 +891,9 @@ async function sendComment(){
                 id: 'c' + Date.now(),
                 content,
                 deviceId: DEVICE_ID,
-                userName: IS_ADMIN ? ADMIN_NAME : (CUSTOM_NAME || null),
-                profilePhoto: IS_ADMIN ? (window._adminProfilePhoto || null) : null,
+                handle: getHandleForSelf(),
+                displayName: getDisplayNameForSelf(),
+                profilePhoto: PROFILE_PHOTO,
                 createdAt: Date.now()
             })
         });
@@ -768,13 +917,16 @@ function openDetail(id){
     currentPostId = id;
     document.getElementById('detailModal').classList.add('open');
     const liked = (p.likes || []).includes(DEVICE_ID);
-    const media = p.mediaUrl ? `<img class="detail-media" src="${p.mediaUrl}">` : '';
+    let media = '';
+    if(p.isVideo) media = videoHTML(p);
+    else if(p.mediaUrl) media = `<img class="detail-media" src="${p.mediaUrl}">`;
     document.getElementById('detailList').innerHTML = `
         <div class="post" style="box-shadow:none">
             <div class="post-head">
                 ${userAvatarHTML(p)}
                 <div>${userNameHTML(p)}<div class="post-time">${timeAgo(p.createdAt)}</div></div>
             </div>
+            ${p.videoTitle ? `<div class="post-content" style="font-weight:700">${esc(p.videoTitle)}</div>` : ''}
             ${p.content ? `<div class="post-content">${esc(p.content)}</div>` : ''}
             ${media}
             <div class="post-actions">
@@ -802,7 +954,7 @@ function closeDetail(){ document.getElementById('detailModal').classList.remove(
 function shareTelegram(id){
     const p = posts.find(x => x.id === id); if(!p) return;
     const author = getDisplayNameFromPost(p);
-    const text = (p.content || 'Anonim paylaşım') + '\n\n— ' + author;
+    const text = (p.content || p.videoTitle || 'Anonim paylaşım') + '\n\n— ' + author;
     const url = 'https://t.me/share/url?url=' + encodeURIComponent(location.href) + '&text=' + encodeURIComponent(text);
     window.open(url, '_blank');
 }
@@ -823,11 +975,12 @@ function setDiscFilter(f, btn){
 }
 function renderDiscover(filter = ''){
     const grid = document.getElementById('discoverGrid');
-    let list = posts.filter(p => p.isImage);
+    let list = posts.filter(p => p.isImage || p.isVideo);
     if(filter){
         const q = filter.toLowerCase();
         list = list.filter(p =>
             (p.content || '').toLowerCase().includes(q) ||
+            (p.videoTitle || '').toLowerCase().includes(q) ||
             getDisplayNameFromPost(p).toLowerCase().includes(q)
         );
     }
@@ -837,12 +990,18 @@ function renderDiscover(filter = ''){
     const titles = { trending:'En Çok Beğenilenler', new:'Yeni Paylaşımlar', liked:'En Beğenilenler' };
     document.getElementById('discoverTitle').textContent = filter ? `"${filter}" için sonuçlar (${list.length})` : titles[discFilter];
     if(!list.length){ grid.innerHTML = '<div class="empty" style="grid-column:1/-1">Sonuç yok</div>'; return; }
-    grid.innerHTML = list.map(p => `
-        <div class="grid-item" onclick="openDetail('${p.id}')">
+    grid.innerHTML = list.map(p => {
+        if(p.isVideo){
+            return `<div class="grid-item" onclick="openDetail('${p.id}')">
+                <div class="video-thumb"><div class="play-ico" style="top:8px;right:8px"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>${esc(p.videoTitle || 'Video')}</div>
+                <div class="ov"><span>${(p.likes||[]).length}</span><span>${(p.comments||[]).length}</span></div>
+            </div>`;
+        }
+        return `<div class="grid-item" onclick="openDetail('${p.id}')">
             <img src="${p.mediaUrl}" loading="lazy">
             <div class="ov"><span>${(p.likes||[]).length}</span><span>${(p.comments||[]).length}</span></div>
-        </div>
-    `).join('');
+        </div>`;
+    }).join('');
 }
 document.getElementById('searchInput').addEventListener('input', (e) => renderDiscover(e.target.value.trim()));
 
@@ -861,16 +1020,22 @@ function renderMyPosts(){
     el.innerHTML = my.map(p => postHTML(p)).join('');
 }
 
+// =====================================================
+//  PROFİL FOTOĞRAFI DEĞİŞTİRME (Herkes için)
+// =====================================================
 document.getElementById('profPhotoInput').addEventListener('change', async (e) => {
     const f = e.target.files[0]; if(!f) return;
-    if(!IS_ADMIN){ toast('Sadece kurucu profili değiştirebilir'); e.target.value = ''; return; }
     try{
         const dataUrl = await compressImage(f, 400, 0.85);
-        window._adminProfilePhoto = dataUrl;
+        PROFILE_PHOTO = dataUrl;
+        localStorage.setItem(PHOTO_KEY, dataUrl);
         document.getElementById('profAvatar').innerHTML = `<img src="${dataUrl}">`;
-        await setDoc(doc(db, 'users', '1'), { profilePhoto: dataUrl }, { merge: true });
+        const ref = doc(db, 'users', IS_ADMIN ? '1' : HANDLE.replace('@',''));
+        await setDoc(ref, { profilePhoto: dataUrl, handle: getHandleForSelf(), displayName: getDisplayNameForSelf() }, { merge: true });
         toast('Profil fotoğrafı güncellendi');
-    } catch { toast('Yüklenemedi'); }
+    } catch(err){
+        toast('Yüklenemedi');
+    }
     e.target.value = '';
 });
 
@@ -892,6 +1057,7 @@ function initHomeFilters(){
     const filters = [
         { id: 'all', label: 'Tümü', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>' },
         { id: 'image', label: 'Resimli', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>' },
+        { id: 'video', label: 'Video', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>' },
         { id: 'text', label: 'Resimsiz', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>' },
         { id: 'mine', label: 'Benim', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>' }
     ];
@@ -925,19 +1091,13 @@ window.setTheme = setTheme;
 window.openNameModal = openNameModal;
 window.closeNameModal = closeNameModal;
 window.saveName = saveName;
+window.openVideoModal = openVideoModal;
+window.closeVideoModal = closeVideoModal;
+window.publishVideo = publishVideo;
 
 (async function init(){
     initHomeFilters();
     await detectIP();
-    if(IS_ADMIN){
-        try{
-            const snap = await getDoc(doc(db, 'users', '1'));
-            if(snap.exists() && snap.data().profilePhoto){
-                document.getElementById('profAvatar').innerHTML = `<img src="${snap.data().profilePhoto}">`;
-                window._adminProfilePhoto = snap.data().profilePhoto;
-            }
-        } catch(e){}
-    }
     listenPosts();
 })();
 </script>
